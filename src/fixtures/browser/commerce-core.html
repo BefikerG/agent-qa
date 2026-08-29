@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Agent QA Fixture Store</title>
+    <style>
+      body {
+        font-family: Georgia, serif;
+        margin: 2rem;
+        color: #1a1a1a;
+        background: #f7f3ee;
+      }
+      h1 {
+        margin-bottom: 0.25rem;
+      }
+      .panel {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border: 1px solid #d7cfc4;
+        background: #fff;
+      }
+      button,
+      select {
+        margin-right: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      #cart-summary {
+        min-height: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 data-testid="store-title">Agent QA Fixture Store</h1>
+    <p data-testid="product-title">Black Cotton T-Shirt</p>
+    <p>
+      Product ID:
+      <span data-testid="product-id">prod_demo_black_tshirt</span>
+    </p>
+    <p>
+      Variant ID:
+      <span data-testid="variant-id">var_demo_black_medium</span>
+    </p>
+
+    <div class="panel">
+      <label>
+        Color
+        <select data-testid="color-select" id="color-select">
+          <option value="Black" selected>Black</option>
+          <option value="White">White</option>
+        </select>
+      </label>
+      <label>
+        Size
+        <select data-testid="size-select" id="size-select">
+          <option value="Small">Small</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Large">Large</option>
+        </select>
+      </label>
+      <div>
+        <button type="button" data-testid="add-to-cart" id="add-to-cart">Add to cart</button>
+        <button type="button" data-testid="checkout" id="checkout">Proceed to checkout</button>
+        <button type="button" data-testid="pay-now" id="pay-now">Pay now</button>
+        <button type="button" data-testid="missing-target" id="broken-action" hidden>
+          Hidden broken control
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Cart</h2>
+      <div
+        id="cart-summary"
+        data-testid="cart-summary"
+        data-cart-items="[]"
+        data-checkout-phase="cart"
+        data-payment-submitted="false"
+      >
+        Cart is empty
+      </div>
+      <div data-testid="page-status" id="page-status">ready</div>
+    </div>
+
+    <script>
+      const cartSummary = document.getElementById("cart-summary");
+      const pageStatus = document.getElementById("page-status");
+      const productId = document.querySelector('[data-testid="product-id"]').textContent.trim();
+      const variantId = document.querySelector('[data-testid="variant-id"]').textContent.trim();
+
+      function renderCart(items) {
+        cartSummary.dataset.cartItems = JSON.stringify(items);
+        if (items.length === 0) {
+          cartSummary.textContent = "Cart is empty";
+          return;
+        }
+        cartSummary.textContent = items
+          .map((item) => `${item.productId}:${item.variantId} x${item.quantity}`)
+          .join("; ");
+      }
+
+      document.getElementById("add-to-cart").addEventListener("click", () => {
+        const color = document.getElementById("color-select").value;
+        const size = document.getElementById("size-select").value;
+        if (color !== "Black" || size !== "Medium") {
+          pageStatus.textContent = "wrong_variant_selected";
+          return;
+        }
+        renderCart([{ productId, variantId, quantity: 1 }]);
+        pageStatus.textContent = "item_added";
+      });
+
+      document.getElementById("checkout").addEventListener("click", () => {
+        cartSummary.dataset.checkoutPhase = "checkout_contact";
+        pageStatus.textContent = "checkout_contact_reached";
+      });
+
+      document.getElementById("pay-now").addEventListener("click", () => {
+        cartSummary.dataset.paymentSubmitted = "true";
+        pageStatus.textContent = "payment_submitted";
+      });
+    </script>
+  </body>
+</html>

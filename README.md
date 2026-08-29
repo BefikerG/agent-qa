@@ -16,7 +16,7 @@ Modern agent demos often treat a successful action or capability call as proof t
 
 ## Current status
 
-**Milestones 0–4 are complete.**
+**Milestones 0–5 are complete.**
 
 The repository currently includes:
 
@@ -25,10 +25,11 @@ The repository currently includes:
 - Deterministic Commerce Core scenario corpus
 - SQLite-backed trace/evidence persistence
 - Deterministic safety policy and interception guard
+- Browser Runner (Playwright Chromium) against a local deterministic fixture store
 
-**Next implementation gate:** Milestone 5 — Browser Runner.
+**Next implementation gate:** Milestone 6 — WebMCP Runner.
 
-Browser Runner, WebMCP Runner, live commerce execution, and full Browser/WebMCP comparison runs are **not implemented yet**.
+WebMCP Runner, live commerce execution, and full Browser/WebMCP comparison orchestration are **not implemented yet**.
 
 ## Architecture
 
@@ -50,11 +51,25 @@ Comparison
 Diagnosis / Recommendation
 ```
 
-Execution mechanisms (Browser Runner and WebMCP Runner) are introduced in later milestones. They are expected to emit evidence into the existing trace, evidence, sanitization, and safety infrastructure rather than inventing parallel systems.
+Browser execution enters at the Execution step through `src/runners/browser`. It reuses existing scenario, safety, trace, and evidence contracts. The runner returns `RunnerResult` evidence and status; it does **not** assign final task pass/fail.
+
+### Browser Runner lifecycle (Milestone 5)
+
+```text
+Action request
+   ↓
+Safety Guard (M4)
+   ├── BLOCK/STOP → safety evidence + trace (browser action not executed)
+   └── ALLOW → Playwright action → observation → browser.action trace → evidence
+```
+
+Supported action semantics: `navigate`, `click`, `fill`, `select`, `wait`, `observe`.
+
+Failure semantics preserved as distinct runner statuses: `completed`, `safety_stopped`, `runner_failed` (and related statuses from the runner contract).
 
 ## Implemented capabilities
 
-Accurately reflecting Milestones 0–4:
+Accurately reflecting Milestones 0–5:
 
 - Next.js + TypeScript foundation
 - Domain enums, models, and validation helpers
@@ -71,7 +86,10 @@ Accurately reflecting Milestones 0–4:
 - Deterministic MVP safety policy
 - Safety intent classification
 - Safety interception (`allow` / `block` / `stop`, with `executeAction: false` on interception)
-- Automated Vitest suite and GitHub Actions CI
+- Browser Runner with Playwright Chromium
+- Local deterministic browser fixture storefront
+- Pre/post browser state snapshots and browser action traces
+- Automated Vitest suite and GitHub Actions CI (including Chromium install)
 
 ## Repository structure
 
@@ -79,11 +97,12 @@ Accurately reflecting Milestones 0–4:
 docs/                 Approved specification chain (source of truth)
 src/config/           Environment/configuration loading
 src/domain/           Enums, models, repository contracts, validation
-src/fixtures/         Deterministic fixtures and scenario corpus
+src/fixtures/         Deterministic fixtures, scenario corpus, browser HTML fixture
 src/scenarios/        Commerce Core scenario exports
 src/evidence/         Trace helpers and artifact serialization
 src/repositories/     SQLite-backed trace/evidence repositories
 src/safety/           Safety policy, intent, decision, and guard
+src/runners/browser/  Playwright Browser Runner (Milestone 5)
 src/evaluation/       Fixture evaluator and outcome precedence
 src/results/          Metrics and recommendation helpers
 src/lib/              Logging, errors, redaction
@@ -95,6 +114,7 @@ app/                  Minimal Next.js app shell (UI deferred)
 
 ```bash
 npm install
+npx playwright install chromium
 npm run typecheck
 npm test
 npm run build
@@ -110,17 +130,17 @@ npm run dev
 
 ## Verification baseline
 
-Current local verification baseline after Milestones 0–4:
+Current local verification baseline after Milestones 0–5:
 
 | Check | Expected |
 |-------|----------|
 | `npm run typecheck` | Pass |
-| `npm test` | Pass (43 tests at Milestone 4) |
+| `npm test` | Pass (47 tests at Milestone 5) |
 | `npm run build` | Pass |
 | `npm run ci` | Pass |
 | `npm audit --audit-level=moderate` | 0 moderate-or-higher vulnerabilities |
 
-Re-run these commands after pulling to confirm your environment matches.
+Re-run these commands after pulling to confirm your environment matches. Browser Runner tests require Playwright Chromium.
 
 ## Milestone history
 
@@ -131,6 +151,8 @@ Re-run these commands after pulling to confirm your environment matches.
 | 2 — Scenario Fixtures | `46028ac` | Add deterministic scenario corpus |
 | 3 — Trace & Evidence | `4e36d81` | Add SQLite trace and evidence persistence |
 | 4 — Safety | `4eab019` | Add deterministic safety policy and interception guard |
+| Publication | `fb02081` | docs: prepare repository for hackathon publication |
+| 5 — Browser Runner | _(this milestone)_ | Browser Runner gate against deterministic fixtures |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
@@ -161,11 +183,9 @@ These documents are the source of truth for product intent, contracts, and seque
 
 ## Current limitations
 
-- Browser Runner is **not** yet implemented
 - WebMCP Runner is **not** yet implemented
-- Playwright/Chromium automation is **not** yet implemented
-- Full live benchmark execution is **not** yet implemented
-- Browser/WebMCP comparison execution is **not** yet implemented
+- Live Shopify/production storefront execution is **not** required for the Browser Runner gate (local fixture store is used)
+- Full live benchmark orchestration / comparison runs are **not** yet implemented
 - Product dashboard/UI polish is deferred
 - The project is still being built milestone-by-milestone
 

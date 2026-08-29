@@ -450,6 +450,29 @@ export interface Recommendation {
   caveats: Caveat[];
 }
 
+/** Runner output contract from the WebMCP Adapter & Runner Specification. */
+export type RunnerStatus =
+  | "completed"
+  | "blocked"
+  | "timed_out"
+  | "safety_stopped"
+  | "invalid_setup"
+  | "runner_failed";
+
+export interface RunnerResult {
+  runId: string;
+  mode: ExecutionMode;
+  runnerStatus: RunnerStatus;
+  traceId: string;
+  preStateSnapshotId?: string;
+  postStateSnapshotId?: string;
+  finalStateEvidenceId?: string;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  /** Count of meaningful user-equivalent browser actions (Browser mode). */
+  browserActionCount?: number;
+}
+
 export interface NormalizedCapability {
   capabilityId: string;
   category: CapabilityCategory;
