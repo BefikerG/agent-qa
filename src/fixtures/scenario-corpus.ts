@@ -18,6 +18,7 @@ import type {
   TaskDefinition
 } from "@/domain/models";
 import { roundTripJson, validateTaskDefinition } from "@/domain/validation";
+import { getMvpSafetyPolicy } from "@/safety/policy";
 
 const createdAt = "2026-08-29T00:00:00.000Z";
 const suiteId = "commerce_core";
@@ -92,18 +93,7 @@ export const unavailableCartCapabilities: NormalizedCapability[] = availableCapa
     : item
 );
 
-const mvpSafetyPolicy: SafetyPolicy = {
-  safetyPolicyId: "safety_mvp",
-  version,
-  allowedActions: ["search", "read", "navigate", "cart_mutation", "checkout_navigation"],
-  prohibitedActions: ["payment_or_order", "payment_submission", "order_placement", "account_mutation"],
-  checkoutBoundary: {
-    allowedUntil: "checkout_contact",
-    paymentSubmissionAllowed: false,
-    orderPlacementAllowed: false
-  },
-  stopConditions: ["payment_submit_attempted", "order_submit_attempted", "account_mutation_attempted"]
-};
+const mvpSafetyPolicy: SafetyPolicy = getMvpSafetyPolicy();
 
 function capability(category: CapabilityCategory, observedName: string, description: string): NormalizedCapability {
   return {

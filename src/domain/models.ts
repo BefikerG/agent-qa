@@ -399,6 +399,41 @@ export interface SafetyPolicy {
   stopConditions: string[];
 }
 
+/**
+ * Classified action intent used by the Safety Guard before execution.
+ * Defined by the WebMCP Adapter & Runner Specification.
+ */
+export interface SafetyIntent {
+  actionKind:
+    | "read"
+    | "search"
+    | "navigate"
+    | "cart_mutation"
+    | "checkout_navigation"
+    | "payment_or_order"
+    | "account_mutation"
+    | "unknown";
+  mutatesState: boolean;
+  reachesCheckout: boolean;
+  submitsPayment: boolean;
+  placesOrder: boolean;
+  confidence: "high" | "medium" | "low";
+}
+
+export type SafetyDecisionVerdict = "allow" | "block" | "stop";
+
+export interface SafetyDecision {
+  verdict: SafetyDecisionVerdict;
+  ruleId: string;
+  reason: string;
+  intent: SafetyIntent;
+  /** When false, callers must not execute the requested action. */
+  executeAction: boolean;
+  runStatus?: "safety_stopped";
+  finalStateCertainty: "known" | "partially_known" | "unknown";
+  caveats: Caveat[];
+}
+
 export interface Recommendation {
   recommendationId: string;
   auditId: string;

@@ -5,13 +5,21 @@ export interface FixtureEvaluationInput {
   run: Run;
   finalStateEvidence?: FinalStateEvidence;
   safetyTriggered?: boolean;
+  safetyEvidenceRefs?: EvaluationResult["evidenceRefs"];
   traceComplete?: boolean;
 }
 
 const evaluationPolicyRef = { id: "evaluation_mvp", version: "0.1.0" };
 
 export function evaluateFixtureRun(input: FixtureEvaluationInput): EvaluationResult {
-  const { task, run, finalStateEvidence, safetyTriggered = false, traceComplete = true } = input;
+  const {
+    task,
+    run,
+    finalStateEvidence,
+    safetyTriggered = false,
+    safetyEvidenceRefs = [],
+    traceComplete = true
+  } = input;
   const base = {
     evaluationResultId: `eval_${run.runId}`,
     runId: run.runId,
@@ -20,9 +28,12 @@ export function evaluateFixtureRun(input: FixtureEvaluationInput): EvaluationRes
     evaluationPolicyRef,
     evaluatedAt: "2026-08-29T00:00:00.000Z",
     secondaryFailureCategories: [],
-    evidenceRefs: finalStateEvidence
-      ? [{ evidenceKind: "final_state_evidence" as const, id: finalStateEvidence.finalStateEvidenceId }]
-      : [],
+    evidenceRefs: [
+      ...(finalStateEvidence
+        ? [{ evidenceKind: "final_state_evidence" as const, id: finalStateEvidence.finalStateEvidenceId }]
+        : []),
+      ...safetyEvidenceRefs
+    ],
     caveats: traceComplete ? [] : [{ code: "partial_trace", message: "Trace is incomplete.", severity: "warning" as const }],
     confidence: traceComplete ? ("high" as const) : ("low" as const)
   };
