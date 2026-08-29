@@ -7,7 +7,11 @@ test-results/
 *.sqlite
 *.sqlite3
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.log
 npm-debug.log*
+.DS_Store
+.idea/
+.vscode/
 *.tsbuildinfo

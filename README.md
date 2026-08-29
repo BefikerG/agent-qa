@@ -1,0 +1,178 @@
+# Agent QA
+
+Evidence-first evaluation and benchmarking infrastructure for comparing **Browser Agent** and **WebMCP** execution against deterministic commerce scenarios.
+
+Agent QA is built so that claims about agent performance are backed by structured traces, evidence, final-state verification, and deterministic evaluation — not by tool-invocation success alone.
+
+## Problem
+
+Modern agent demos often treat a successful action or capability call as proof that a task succeeded. That is not enough for trustworthy benchmarking.
+
+- **Invocation success ≠ task success.** A tool can return successfully while the cart, variant, or policy answer is still wrong.
+- **Final-state evidence matters.** Outcomes should be grounded in observed state, not agent self-report.
+- **Fair comparison requires equivalent conditions.** Browser and WebMCP runs must share task definitions, safety policy, and comparable evidence.
+- **Unknown must stay explicit.** Missing or inconclusive evidence must not be reported as success.
+- **Safety stops are first-class.** Payment, order, and other prohibited actions must stop distinctly from ordinary task failure.
+
+## Current status
+
+**Milestones 0–4 are complete.**
+
+The repository currently includes:
+
+- Foundation (Next.js + TypeScript, config, logging, CI)
+- Domain contracts and fixture-only evaluation
+- Deterministic Commerce Core scenario corpus
+- SQLite-backed trace/evidence persistence
+- Deterministic safety policy and interception guard
+
+**Next implementation gate:** Milestone 5 — Browser Runner.
+
+Browser Runner, WebMCP Runner, live commerce execution, and full Browser/WebMCP comparison runs are **not implemented yet**.
+
+## Architecture
+
+```text
+Scenario
+   ↓
+Execution
+   ↓
+Trace
+   ↓
+Evidence
+   ↓
+Final-State Verification
+   ↓
+Deterministic Evaluation
+   ↓
+Comparison
+   ↓
+Diagnosis / Recommendation
+```
+
+Execution mechanisms (Browser Runner and WebMCP Runner) are introduced in later milestones. They are expected to emit evidence into the existing trace, evidence, sanitization, and safety infrastructure rather than inventing parallel systems.
+
+## Implemented capabilities
+
+Accurately reflecting Milestones 0–4:
+
+- Next.js + TypeScript foundation
+- Domain enums, models, and validation helpers
+- Deterministic Commerce Core scenario corpus
+- Fixture-only deterministic evaluation
+- Outcome precedence, metrics helpers, and recommendation derivation
+- SQLite-backed typed repositories (`node:sqlite` / `DatabaseSync`)
+- Structured traces with append-only ordering
+- Evidence, state-snapshot, and final-state evidence persistence
+- Safety-event persistence
+- Provenance labels (`live` / `replay` / `fixture`)
+- Recursive redaction/sanitization before persistence
+- Artifact serialization/validation and invalid-artifact rejection
+- Deterministic MVP safety policy
+- Safety intent classification
+- Safety interception (`allow` / `block` / `stop`, with `executeAction: false` on interception)
+- Automated Vitest suite and GitHub Actions CI
+
+## Repository structure
+
+```text
+docs/                 Approved specification chain (source of truth)
+src/config/           Environment/configuration loading
+src/domain/           Enums, models, repository contracts, validation
+src/fixtures/         Deterministic fixtures and scenario corpus
+src/scenarios/        Commerce Core scenario exports
+src/evidence/         Trace helpers and artifact serialization
+src/repositories/     SQLite-backed trace/evidence repositories
+src/safety/           Safety policy, intent, decision, and guard
+src/evaluation/       Fixture evaluator and outcome precedence
+src/results/          Metrics and recommendation helpers
+src/lib/              Logging, errors, redaction
+tests/                Automated verification
+app/                  Minimal Next.js app shell (UI deferred)
+```
+
+## Development commands
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
+npm run ci
+npm audit --audit-level=moderate
+```
+
+Optional local development server:
+
+```bash
+npm run dev
+```
+
+## Verification baseline
+
+Current local verification baseline after Milestones 0–4:
+
+| Check | Expected |
+|-------|----------|
+| `npm run typecheck` | Pass |
+| `npm test` | Pass (43 tests at Milestone 4) |
+| `npm run build` | Pass |
+| `npm run ci` | Pass |
+| `npm audit --audit-level=moderate` | 0 moderate-or-higher vulnerabilities |
+
+Re-run these commands after pulling to confirm your environment matches.
+
+## Milestone history
+
+| Milestone | Commit | Summary |
+|-----------|--------|---------|
+| 0 — Foundation | `cb0b7eb` | Initialize Agent QA foundation |
+| 1 — Domain | `90463dd` | Add domain contracts and fixture evaluation |
+| 2 — Scenario Fixtures | `46028ac` | Add deterministic scenario corpus |
+| 3 — Trace & Evidence | `4e36d81` | Add SQLite trace and evidence persistence |
+| 4 — Safety | `4eab019` | Add deterministic safety policy and interception guard |
+
+The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
+
+## Documentation
+
+Approved specifications in `docs/`:
+
+1. `docs/agent-qa-prd.md`
+2. `docs/ux-user-journey-spec.md`
+3. `docs/functional-requirements-acceptance-criteria.md`
+4. `docs/technical-architecture-specification.md`
+5. `docs/domain-data-model-specification.md`
+6. `docs/webmcp-adapter-runner-specification.md`
+7. `docs/agent-evaluation-benchmark-specification.md`
+8. `docs/test-strategy.md`
+9. `docs/implementation-plan.md`
+
+These documents are the source of truth for product intent, contracts, and sequencing.
+
+## Evidence philosophy
+
+- Evidence before claims
+- Unknown is not success
+- Invocation success is not task success
+- Replay/fixture evidence must be labeled and must not masquerade as live execution
+- Safety stops are distinct from ordinary failures
+- Sensitive information must not enter retained artifacts
+
+## Current limitations
+
+- Browser Runner is **not** yet implemented
+- WebMCP Runner is **not** yet implemented
+- Playwright/Chromium automation is **not** yet implemented
+- Full live benchmark execution is **not** yet implemented
+- Browser/WebMCP comparison execution is **not** yet implemented
+- Product dashboard/UI polish is deferred
+- The project is still being built milestone-by-milestone
+
+## Known runtime note
+
+Trace/evidence persistence uses Node’s built-in `node:sqlite` (`DatabaseSync`) to satisfy the SQLite repository requirement without an extra native dependency. Node may emit an experimental warning for this module; that is a known runtime characteristic of the current Milestone 3 implementation.
+
+## License / hackathon use
+
+This repository is prepared for Devpost WebMCP hackathon review and auditability. Treat incomplete milestones as incomplete: planned capabilities are documented in `docs/implementation-plan.md`, not claimed as finished product behavior.
