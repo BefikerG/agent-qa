@@ -2,10 +2,16 @@ import type {
   AuditStatus,
   CapabilityCategory,
   CommerceTaskType,
+  ComparabilityStatus,
+  ComparisonDimension,
+  ComparisonMismatchCategory,
+  ComparisonVerdict,
+  DimensionMatchStatus,
   EquivalenceStatus,
   EvidenceKind,
   ExecutionMode,
   FailureCategory,
+  MaterialSideEffectKind,
   Outcome,
   RunStatus,
   TaskAttemptStatus,
@@ -473,6 +479,82 @@ export interface RunnerResult {
   browserActionCount?: number;
   /** Count of WebMCP capability invocations that actually executed (WebMCP mode). */
   webmcpCapabilityCallCount?: number;
+}
+
+/** Declared or observed material side effect used by the comparison layer. */
+export interface MaterialSideEffect {
+  kind: MaterialSideEffectKind;
+  occurred: boolean;
+  summary: string;
+  evidenceRefs?: EvidenceRef[];
+}
+
+/** One recorded execution artifact pair for post-execution comparison. */
+export interface ComparisonExecutionArtifact {
+  runnerResult: RunnerResult;
+  scenarioId: string;
+  taskDefinitionVersion?: string;
+  preState?: EnvironmentStateSnapshot;
+  postState?: EnvironmentStateSnapshot;
+  safetyEvents?: SafetyEvent[];
+  /**
+   * Explicit material side effects. When omitted, the comparator may derive
+   * cart_mutation from known pre/post state only — never invent other effects.
+   */
+  materialSideEffects?: MaterialSideEffect[];
+}
+
+export interface ComparisonExecutionRef {
+  runId: string;
+  mode: ExecutionMode;
+  runnerStatus: RunnerStatus;
+  traceId: string;
+  scenarioId: string;
+  taskDefinitionVersion?: string;
+}
+
+export interface ComparisonDimensionResult {
+  dimension: ComparisonDimension;
+  status: DimensionMatchStatus;
+  leftSummary: string;
+  rightSummary: string;
+  mismatchCategory?: ComparisonMismatchCategory;
+  evidenceRefs: EvidenceRef[];
+  explanation: string;
+}
+
+export interface ComparisonMismatch {
+  category: ComparisonMismatchCategory;
+  dimension: ComparisonDimension;
+  explanation: string;
+  evidenceRefs: EvidenceRef[];
+}
+
+/**
+ * Evidence-backed Browser vs WebMCP equivalence decision.
+ * Consumes recorded RunnerResult + state/safety artifacts; never re-executes.
+ */
+export interface ComparisonResult {
+  comparisonResultId: string;
+  taskAttemptId?: string;
+  scenarioId: string;
+  left: ComparisonExecutionRef;
+  right: ComparisonExecutionRef;
+  comparability: ComparabilityStatus;
+  /** Three-way gate verdict: equivalent | not_equivalent | not_comparable. */
+  verdict: ComparisonVerdict;
+  /** Domain EquivalenceStatus mapping (incomplete ↔ not_comparable). */
+  equivalenceStatus: EquivalenceStatus;
+  dimensionResults: ComparisonDimensionResult[];
+  mismatches: ComparisonMismatch[];
+  summary: string;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  comparedAt: string;
+  /** Optional metric refs reserved for later benchmark gates. */
+  runMetricRefs?: Record<ExecutionMode, string | undefined>;
+  outcomeByMode?: Record<ExecutionMode, Outcome | undefined>;
+  timeDeltaMs?: number;
 }
 
 export interface CapabilitySource {

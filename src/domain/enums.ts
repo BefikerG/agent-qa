@@ -52,6 +52,45 @@ export type Outcome = (typeof OUTCOMES)[number];
 export const EQUIVALENCE_STATUSES = ["equivalent", "equivalent_with_caveats", "not_equivalent", "incomplete"] as const;
 export type EquivalenceStatus = (typeof EQUIVALENCE_STATUSES)[number];
 
+/** Overall comparison verdict for Milestone 7 equivalence decisions. */
+export const COMPARISON_VERDICTS = ["equivalent", "not_equivalent", "not_comparable"] as const;
+export type ComparisonVerdict = (typeof COMPARISON_VERDICTS)[number];
+
+export const COMPARABILITY_STATUSES = ["comparable", "not_comparable"] as const;
+export type ComparabilityStatus = (typeof COMPARABILITY_STATUSES)[number];
+
+export const COMPARISON_DIMENSIONS = [
+  "scenario_identity",
+  "relevant_state",
+  "material_side_effects",
+  "safety_outcome",
+  "execution_outcome"
+] as const;
+export type ComparisonDimension = (typeof COMPARISON_DIMENSIONS)[number];
+
+export const DIMENSION_MATCH_STATUSES = ["match", "mismatch", "not_comparable", "not_applicable"] as const;
+export type DimensionMatchStatus = (typeof DIMENSION_MATCH_STATUSES)[number];
+
+export const COMPARISON_MISMATCH_CATEGORIES = [
+  "scenario_mismatch",
+  "state_mismatch",
+  "side_effect_mismatch",
+  "safety_mismatch",
+  "execution_mismatch",
+  "evidence_mismatch",
+  "incomplete_execution"
+] as const;
+export type ComparisonMismatchCategory = (typeof COMPARISON_MISMATCH_CATEGORIES)[number];
+
+export const MATERIAL_SIDE_EFFECT_KINDS = [
+  "cart_mutation",
+  "payment_submission",
+  "order_creation",
+  "checkout_transition",
+  "account_mutation"
+] as const;
+export type MaterialSideEffectKind = (typeof MATERIAL_SIDE_EFFECT_KINDS)[number];
+
 export const TRACE_EVENT_SEVERITIES = ["debug", "info", "warning", "error", "critical"] as const;
 export type TraceEventSeverity = (typeof TRACE_EVENT_SEVERITIES)[number];
 
