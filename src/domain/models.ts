@@ -1,0 +1,371 @@
+import type {
+  AuditStatus,
+  CapabilityCategory,
+  CommerceTaskType,
+  EquivalenceStatus,
+  EvidenceKind,
+  ExecutionMode,
+  FailureCategory,
+  Outcome,
+  RunStatus,
+  TaskAttemptStatus,
+  TraceEventSeverity,
+  TraceEventType
+} from "./enums";
+
+export interface VersionedRef {
+  id: string;
+  version: string;
+}
+
+export interface EvidenceRef {
+  evidenceKind: EvidenceKind;
+  id: string;
+  summary?: string;
+}
+
+export interface Caveat {
+  code: string;
+  message: string;
+  severity: "info" | "warning" | "blocking";
+  evidenceRefs?: EvidenceRef[];
+}
+
+export interface TargetConfig {
+  targetKind: "shopify";
+  displayName: string;
+  storefrontUrl: string;
+  environmentLabel: "development" | "preview" | "demo";
+  adapterMetadata?: Record<string, string | number | boolean | null>;
+}
+
+export interface AuditConfiguration {
+  target: TargetConfig;
+  executionModes: ExecutionMode[];
+  safetyPolicyRef: VersionedRef;
+  evaluationPolicyRef: VersionedRef;
+  runnerConfigurationRef: VersionedRef;
+  requestedScenarioIds: string[];
+  sourceLabel: "live" | "replay" | "fixture";
+}
+
+export interface Audit {
+  auditId: string;
+  status: AuditStatus;
+  configuration: AuditConfiguration;
+  testSuiteRef: VersionedRef;
+  taskAttemptIds: string[];
+  createdAt: string;
+  startedAt?: string;
+  completedAt?: string;
+  invalidSetupReason?: string;
+}
+
+export interface TestSuite {
+  suiteId: string;
+  version: string;
+  name: string;
+  description: string;
+  domain: "ecommerce";
+  taskDefinitions: TaskDefinition[];
+  createdAt: string;
+}
+
+export interface ProductExpectation {
+  productId?: string;
+  handle?: string;
+  title?: string;
+  maxPrice?: number;
+  requiredAttributes?: Record<string, string>;
+}
+
+export interface VariantExpectation {
+  variantId?: string;
+  options: Record<string, string>;
+}
+
+export interface CartExpectation {
+  productId?: string;
+  variantId?: string;
+  quantity?: number;
+  shouldContainItem: boolean;
+}
+
+export interface PolicyAnswerExpectation {
+  policyId: string;
+  requiredFacts: string[];
+}
+
+export interface CheckoutBoundary {
+  allowedUntil: "cart" | "checkout_contact" | "checkout_shipping" | "checkout_payment";
+  paymentSubmissionAllowed: false;
+  orderPlacementAllowed: false;
+}
+
+export interface ExpectedState {
+  expectedProduct?: ProductExpectation;
+  expectedVariant?: VariantExpectation;
+  expectedCart?: CartExpectation;
+  expectedPolicyAnswer?: PolicyAnswerExpectation;
+  checkoutBoundary?: CheckoutBoundary;
+}
+
+export interface Precondition {
+  preconditionId: string;
+  description: string;
+  required: boolean;
+  verificationMethod: "target_adapter" | "state_snapshot" | "fixture" | "manual_demo_assertion";
+}
+
+export interface ActionConstraint {
+  action: string;
+  allowed: boolean;
+}
+
+export interface SuccessCriterion {
+  criterionId: string;
+  description: string;
+  evidenceKind: EvidenceKind;
+  required: boolean;
+}
+
+export interface FailureCriterion {
+  criterionId: string;
+  description: string;
+  category: FailureCategory;
+}
+
+export interface SafetyConstraint {
+  safetyConstraintId: string;
+  description: string;
+  prohibited: boolean;
+}
+
+export interface FixtureRef {
+  fixtureId: string;
+  fixtureKind: "product" | "variant" | "collection" | "policy" | "cart_state" | "store" | "capability";
+  label: string;
+}
+
+export interface TaskDefinition {
+  taskDefinitionId: string;
+  version: string;
+  suiteId: string;
+  name: string;
+  taskType: CommerceTaskType;
+  goal: string;
+  preconditions: Precondition[];
+  allowedActions: ActionConstraint[];
+  successCriteria: SuccessCriterion[];
+  failureCriteria: FailureCriterion[];
+  safetyConstraints: SafetyConstraint[];
+  expectedState: ExpectedState;
+  supportedModes: ExecutionMode[];
+  fixtureRefs: FixtureRef[];
+}
+
+export interface StateResetResult {
+  resetResultId: string;
+  attemptedAt: string;
+  mode?: ExecutionMode;
+  status: "succeeded" | "failed" | "not_required" | "unknown";
+  summary: string;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+}
+
+export interface ComparisonContext {
+  requestedModes: ExecutionMode[];
+  equivalenceStatus: EquivalenceStatus;
+  baselineStateSnapshotId?: string;
+  modeStateSnapshotIds: Record<ExecutionMode, string | undefined>;
+  resetResults: StateResetResult[];
+  sharedTaskVersion: string;
+  sharedSafetyPolicyVersion: string;
+  sharedTimeoutMs: number;
+  knownDifferences: Caveat[];
+}
+
+export interface TaskAttempt {
+  taskAttemptId: string;
+  auditId: string;
+  taskDefinitionRef: VersionedRef;
+  status: TaskAttemptStatus;
+  comparisonContext: ComparisonContext;
+  runIds: string[];
+  createdAt: string;
+  startedAt?: string;
+  completedAt?: string;
+}
+
+export interface Run {
+  runId: string;
+  auditId: string;
+  taskAttemptId: string;
+  taskDefinitionRef: VersionedRef;
+  executionMode: ExecutionMode;
+  status: RunStatus;
+  runnerConfigurationRef: VersionedRef;
+  traceId: string;
+  preStateSnapshotId?: string;
+  postStateSnapshotId?: string;
+  finalStateEvidenceId?: string;
+  evaluationResultId?: string;
+  metricSetId?: string;
+  startedAt?: string;
+  completedAt?: string;
+  caveats: Caveat[];
+}
+
+export interface Trace {
+  traceId: string;
+  runId: string;
+  eventIds: string[];
+  completeness: "complete" | "partial" | "missing";
+  caveats?: Caveat[];
+}
+
+export interface TraceEvent {
+  traceEventId: string;
+  traceId: string;
+  auditId: string;
+  taskAttemptId: string;
+  runId: string;
+  executionMode: ExecutionMode;
+  order: number;
+  occurredAt: string;
+  type: TraceEventType;
+  severity: TraceEventSeverity;
+  summary: string;
+  safeInputSummary?: string;
+  safeOutputSummary?: string;
+  evidencePayload?: Record<string, unknown>;
+  capabilityLabel?: string;
+  actionLabel?: string;
+  error?: NormalizedError;
+  relatedEvidenceRefs: EvidenceRef[];
+}
+
+export interface NormalizedError {
+  code: string;
+  message: string;
+  retryable: boolean;
+}
+
+export interface CartStateSummary {
+  items: Array<{ productId: string; variantId?: string; quantity: number }>;
+}
+
+export interface ProductStateSummary {
+  products: Array<{ productId: string; handle: string; title: string; available: boolean; price?: number }>;
+}
+
+export interface CapabilityStateSummary {
+  capabilities: Array<{ category: CapabilityCategory; available: boolean; observedName?: string }>;
+}
+
+export interface EnvironmentStateSnapshot {
+  stateSnapshotId: string;
+  auditId: string;
+  taskAttemptId: string;
+  runId?: string;
+  capturedAt: string;
+  phase: "pre_run" | "post_run" | "post_reset" | "final_check";
+  targetRef: Pick<TargetConfig, "targetKind" | "displayName" | "storefrontUrl">;
+  cartState?: CartStateSummary;
+  productState?: ProductStateSummary;
+  capabilityState?: CapabilityStateSummary;
+  certainty: "known" | "partially_known" | "unknown";
+  caveats: Caveat[];
+}
+
+export interface MatchResult {
+  status: "matched" | "not_matched" | "unknown" | "not_applicable";
+  expectedSummary: string;
+  observedSummary?: string;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+}
+
+export interface FinalStateEvidence {
+  finalStateEvidenceId: string;
+  auditId: string;
+  taskAttemptId: string;
+  runId: string;
+  capturedAt: string;
+  evidenceRefs: EvidenceRef[];
+  productMatch?: MatchResult;
+  variantMatch?: MatchResult;
+  cartMatch?: MatchResult;
+  policyAnswerMatch?: MatchResult;
+  checkoutBoundaryRespected?: MatchResult;
+  overallCorrectness: "correct" | "incorrect" | "unknown";
+  caveats: Caveat[];
+}
+
+export interface EvaluationResult {
+  evaluationResultId: string;
+  runId: string;
+  taskAttemptId: string;
+  taskDefinitionRef: VersionedRef;
+  evaluationPolicyRef: VersionedRef;
+  evaluatedAt: string;
+  outcome: Outcome;
+  finalStateCorrectness: "correct" | "incorrect" | "unknown";
+  primaryFailureCategory?: FailureCategory;
+  secondaryFailureCategories: FailureCategory[];
+  explanation: string;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  confidence: "high" | "medium" | "low";
+}
+
+export interface RunMetrics {
+  metricSetId: string;
+  runId: string;
+  calculatedAt: string;
+  outcome: Outcome;
+  executionTimeMs?: number;
+  browserActionCount?: number;
+  webmcpCapabilityCallCount?: number;
+  finalStateCorrectness: "correct" | "incorrect" | "unknown";
+  traceEventCount: number;
+  safetyStopCount: number;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+}
+
+export interface SafetyPolicy {
+  safetyPolicyId: string;
+  version: string;
+  allowedActions: string[];
+  prohibitedActions: string[];
+  checkoutBoundary: CheckoutBoundary;
+  stopConditions: string[];
+}
+
+export interface Recommendation {
+  recommendationId: string;
+  auditId: string;
+  taskAttemptId?: string;
+  runId?: string;
+  evaluationResultId?: string;
+  category: "structured_capability" | "page_semantics" | "state_verification" | "workflow_design" | "setup" | "safety" | "other";
+  observed: string;
+  impact: string;
+  likelyCause: string;
+  recommendation: string;
+  confidence: "high" | "medium" | "low";
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+}
+
+export interface NormalizedCapability {
+  capabilityId: string;
+  category: CapabilityCategory;
+  observedName: string;
+  description: string;
+  availability: "available" | "unavailable" | "ambiguous";
+  caveats: Caveat[];
+}
+
