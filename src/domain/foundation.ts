@@ -1,5 +1,13 @@
 export type { ExecutionMode, TraceEventSeverity, TraceEventType } from "./enums";
-export type { EvidenceRef, Trace, TraceEvent } from "./models";
+export type {
+  EvidenceRef,
+  EvidenceSourceLabel,
+  RunEvidenceRefs,
+  SafetyEvent,
+  Trace,
+  TraceEvent,
+  TraceEventInput
+} from "./models";
 
 export interface DemoProductFixture {
   productId: string;

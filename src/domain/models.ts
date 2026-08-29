@@ -24,6 +24,52 @@ export interface EvidenceRef {
   summary?: string;
 }
 
+export interface NormalizedError {
+  code: string;
+  message: string;
+  retryable: boolean;
+}
+
+/** Provenance for retained traces/evidence artifacts. Matches AuditConfiguration.sourceLabel. */
+export type EvidenceSourceLabel = "live" | "replay" | "fixture";
+
+export interface RunEvidenceRefs {
+  preStateSnapshotId?: string;
+  postStateSnapshotId?: string;
+  finalStateEvidenceId?: string;
+  safetyEventIds?: string[];
+}
+
+export interface TraceEventInput {
+  traceId: string;
+  auditId: string;
+  taskAttemptId: string;
+  runId: string;
+  executionMode: ExecutionMode;
+  type: TraceEventType;
+  severity?: TraceEventSeverity;
+  summary: string;
+  safeInputSummary?: string;
+  safeOutputSummary?: string;
+  evidencePayload?: Record<string, unknown>;
+  capabilityLabel?: string;
+  actionLabel?: string;
+  error?: NormalizedError;
+  relatedEvidenceRefs?: EvidenceRef[];
+  /** Optional deterministic timestamp for fixtures/tests. */
+  occurredAt?: string;
+}
+
+export interface SafetyEvent {
+  safetyEventId: string;
+  runId: string;
+  occurredAt: string;
+  reason: string;
+  attemptedActionSummary?: string;
+  outcome: "allowed" | "blocked" | "stopped";
+  traceEventId: string;
+}
+
 export interface Caveat {
   code: string;
   message: string;
@@ -222,7 +268,9 @@ export interface Trace {
   runId: string;
   eventIds: string[];
   completeness: "complete" | "partial" | "missing";
-  caveats?: Caveat[];
+  caveats: Caveat[];
+  /** Provenance of the retained artifact; never present live evidence as replay/fixture without labeling. */
+  sourceLabel: EvidenceSourceLabel;
 }
 
 export interface TraceEvent {
@@ -246,12 +294,6 @@ export interface TraceEvent {
   relatedEvidenceRefs: EvidenceRef[];
 }
 
-export interface NormalizedError {
-  code: string;
-  message: string;
-  retryable: boolean;
-}
-
 export interface CartStateSummary {
   items: Array<{ productId: string; variantId?: string; quantity: number }>;
 }
@@ -264,6 +306,16 @@ export interface CapabilityStateSummary {
   capabilities: Array<{ category: CapabilityCategory; available: boolean; observedName?: string }>;
 }
 
+/**
+ * Safe session summary only. Must never retain raw cookies, tokens, or credentials.
+ * Aligns EnvironmentStateSnapshot.sessionState with the domain data model.
+ */
+export interface SessionStateSummary {
+  sessionPresent: boolean;
+  certainty: "known" | "partially_known" | "unknown";
+  notes?: string;
+}
+
 export interface EnvironmentStateSnapshot {
   stateSnapshotId: string;
   auditId: string;
@@ -274,9 +326,11 @@ export interface EnvironmentStateSnapshot {
   targetRef: Pick<TargetConfig, "targetKind" | "displayName" | "storefrontUrl">;
   cartState?: CartStateSummary;
   productState?: ProductStateSummary;
+  sessionState?: SessionStateSummary;
   capabilityState?: CapabilityStateSummary;
   certainty: "known" | "partially_known" | "unknown";
   caveats: Caveat[];
+  sourceLabel?: EvidenceSourceLabel;
 }
 
 export interface MatchResult {
@@ -301,6 +355,7 @@ export interface FinalStateEvidence {
   checkoutBoundaryRespected?: MatchResult;
   overallCorrectness: "correct" | "incorrect" | "unknown";
   caveats: Caveat[];
+  sourceLabel?: EvidenceSourceLabel;
 }
 
 export interface EvaluationResult {
