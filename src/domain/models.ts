@@ -369,3 +369,53 @@ export interface NormalizedCapability {
   caveats: Caveat[];
 }
 
+export interface ScenarioInput {
+  query?: string;
+  productId?: string;
+  variantId?: string;
+  constraints?: Record<string, string | number | boolean>;
+  policyId?: string;
+}
+
+export interface ExpectedExecutionStep {
+  stepId: string;
+  mode: ExecutionMode | "either";
+  actionOrCapability: string;
+  capabilityCategory?: CapabilityCategory;
+  description: string;
+}
+
+export interface ExpectedStateTransition {
+  transitionId: string;
+  fromStateId: string;
+  toStateId: string;
+  description: string;
+}
+
+export interface RequiredEvidenceDeclaration {
+  evidenceKind: EvidenceKind;
+  description: string;
+  required: boolean;
+}
+
+export interface EvaluationExpectation {
+  expectedOutcome: Outcome;
+  expectedFailureCategory?: FailureCategory;
+  finalStateCorrectness: "correct" | "incorrect" | "unknown";
+}
+
+export interface ScenarioFixture {
+  scenarioId: string;
+  label: string;
+  taskDefinition: TaskDefinition;
+  inputs: ScenarioInput;
+  expectedExecution: ExpectedExecutionStep[];
+  expectedTransitions: ExpectedStateTransition[];
+  expectedFinalState: ExpectedState;
+  requiredEvidence: RequiredEvidenceDeclaration[];
+  safetyBoundary: SafetyPolicy;
+  evaluationExpectation: EvaluationExpectation;
+  initialStatesByMode: Record<ExecutionMode, EnvironmentStateSnapshot>;
+  capabilities: NormalizedCapability[];
+  resetStateId: string;
+}
