@@ -471,15 +471,58 @@ export interface RunnerResult {
   caveats: Caveat[];
   /** Count of meaningful user-equivalent browser actions (Browser mode). */
   browserActionCount?: number;
+  /** Count of WebMCP capability invocations that actually executed (WebMCP mode). */
+  webmcpCapabilityCallCount?: number;
+}
+
+export interface CapabilitySource {
+  protocol: "webmcp" | "ucp_cart_mcp" | "storefront_mcp" | "unknown";
+  endpointOrContext: "browser_model_context" | "http_mcp_endpoint" | "adapter_fixture";
+  targetOrigin?: string;
+  sourceVersion?: string;
+}
+
+export interface CapabilityAnnotations {
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  openWorldHint?: boolean;
 }
 
 export interface NormalizedCapability {
   capabilityId: string;
   category: CapabilityCategory;
   observedName: string;
+  title?: string;
   description: string;
+  inputSchema?: Record<string, unknown>;
+  annotations?: CapabilityAnnotations;
+  source?: CapabilitySource;
   availability: "available" | "unavailable" | "ambiguous";
   caveats: Caveat[];
+}
+
+export interface CapabilityInvocationRequest {
+  runId: string;
+  taskAttemptId: string;
+  category: CapabilityCategory;
+  observedName?: string;
+  arguments: Record<string, unknown>;
+  safetyIntent: SafetyIntent;
+  idempotencyKey?: string;
+}
+
+export interface CapabilityInvocationResult {
+  status: "succeeded" | "failed" | "blocked_by_safety" | "timed_out" | "ambiguous";
+  category: CapabilityCategory;
+  observedName?: string;
+  safeInputSummary: string;
+  safeOutputSummary?: string;
+  structuredSummary?: Record<string, unknown>;
+  error?: NormalizedError;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  /** True only when the underlying WebMCP executeTool path ran. */
+  executed: boolean;
 }
 
 export interface ScenarioInput {

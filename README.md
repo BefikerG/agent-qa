@@ -16,7 +16,7 @@ Modern agent demos often treat a successful action or capability call as proof t
 
 ## Current status
 
-**Milestones 0–5 are complete.**
+**Milestones 0–6 are complete.**
 
 The repository currently includes:
 
@@ -26,10 +26,11 @@ The repository currently includes:
 - SQLite-backed trace/evidence persistence
 - Deterministic safety policy and interception guard
 - Browser Runner (Playwright Chromium) against a local deterministic fixture store
+- WebMCP Runner with capability discovery, normalization, and `document.modelContext` invocation
 
-**Next implementation gate:** Milestone 6 — WebMCP Runner.
+**Next implementation gate:** Milestone 7 — Final-State Verification / comparison orchestration (see implementation plan).
 
-WebMCP Runner, live commerce execution, and full Browser/WebMCP comparison orchestration are **not implemented yet**.
+Live Shopify/production storefront execution and full Browser/WebMCP comparison orchestration are **not implemented yet**.
 
 ## Architecture
 
@@ -51,25 +52,37 @@ Comparison
 Diagnosis / Recommendation
 ```
 
-Browser execution enters at the Execution step through `src/runners/browser`. It reuses existing scenario, safety, trace, and evidence contracts. The runner returns `RunnerResult` evidence and status; it does **not** assign final task pass/fail.
-
-### Browser Runner lifecycle (Milestone 5)
-
 ```text
-Action request
-   ↓
-Safety Guard (M4)
-   ├── BLOCK/STOP → safety evidence + trace (browser action not executed)
-   └── ALLOW → Playwright action → observation → browser.action trace → evidence
+                 ┌── Browser Runner (DOM actions)
+Scenario intent ─┤
+                 └── WebMCP Runner (document.modelContext tools)
+                          ↓
+                    SafetyGuard (M4)
+                          ↓
+                    Observation + Evidence + Trace
+                          ↓
+                       RunnerResult
 ```
 
-Supported action semantics: `navigate`, `click`, `fill`, `select`, `wait`, `observe`.
+Runners may differ in mechanics. They share scenario intent, safety policy, evidence/trace contracts, and `RunnerResult`. Runners do **not** assign task pass/fail.
 
-Failure semantics preserved as distinct runner statuses: `completed`, `safety_stopped`, `runner_failed` (and related statuses from the runner contract).
+### WebMCP Runner lifecycle (Milestone 6)
+
+```text
+Page modelContext tools
+   ↓
+Discovery + normalization
+   ↓
+Capability selected
+   ↓
+SafetyGuard
+   ├── BLOCK/STOP → safety evidence (executeTool never called)
+   └── ALLOW → document.modelContext.executeTool → observation → capability.invoked trace
+```
 
 ## Implemented capabilities
 
-Accurately reflecting Milestones 0–5:
+Accurately reflecting Milestones 0–6:
 
 - Next.js + TypeScript foundation
 - Domain enums, models, and validation helpers
@@ -89,6 +102,8 @@ Accurately reflecting Milestones 0–5:
 - Browser Runner with Playwright Chromium
 - Local deterministic browser fixture storefront
 - Pre/post browser state snapshots and browser action traces
+- WebMCP capability adapter (discovery + normalization + invocation)
+- WebMCP Runner against a deterministic `document.modelContext` fixture
 - Automated Vitest suite and GitHub Actions CI (including Chromium install)
 
 ## Repository structure
@@ -97,12 +112,14 @@ Accurately reflecting Milestones 0–5:
 docs/                 Approved specification chain (source of truth)
 src/config/           Environment/configuration loading
 src/domain/           Enums, models, repository contracts, validation
-src/fixtures/         Deterministic fixtures, scenario corpus, browser HTML fixture
+src/fixtures/         Deterministic fixtures, scenario corpus, browser/WebMCP HTML fixtures
 src/scenarios/        Commerce Core scenario exports
 src/evidence/         Trace helpers and artifact serialization
 src/repositories/     SQLite-backed trace/evidence repositories
 src/safety/           Safety policy, intent, decision, and guard
+src/adapters/webmcp/  WebMCP discovery, normalization, invocation adapter
 src/runners/browser/  Playwright Browser Runner (Milestone 5)
+src/runners/webmcp/   WebMCP Runner (Milestone 6)
 src/evaluation/       Fixture evaluator and outcome precedence
 src/results/          Metrics and recommendation helpers
 src/lib/              Logging, errors, redaction
@@ -130,17 +147,17 @@ npm run dev
 
 ## Verification baseline
 
-Current local verification baseline after Milestones 0–5:
+Current local verification baseline after Milestones 0–6:
 
 | Check | Expected |
 |-------|----------|
 | `npm run typecheck` | Pass |
-| `npm test` | Pass (47 tests at Milestone 5) |
+| `npm test` | Pass (57 tests at Milestone 6) |
 | `npm run build` | Pass |
 | `npm run ci` | Pass |
 | `npm audit --audit-level=moderate` | 0 moderate-or-higher vulnerabilities |
 
-Re-run these commands after pulling to confirm your environment matches. Browser Runner tests require Playwright Chromium.
+Re-run these commands after pulling to confirm your environment matches. Browser and WebMCP runner tests require Playwright Chromium.
 
 ## Milestone history
 
@@ -152,7 +169,8 @@ Re-run these commands after pulling to confirm your environment matches. Browser
 | 3 — Trace & Evidence | `4e36d81` | Add SQLite trace and evidence persistence |
 | 4 — Safety | `4eab019` | Add deterministic safety policy and interception guard |
 | Publication | `fb02081` | docs: prepare repository for hackathon publication |
-| 5 — Browser Runner | _(this milestone)_ | Browser Runner gate against deterministic fixtures |
+| 5 — Browser Runner | `be2904d` | Add Playwright Browser Runner for fixture scenarios |
+| 6 — WebMCP Runner | _(this milestone)_ | WebMCP discovery/invocation runner gate |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
@@ -183,9 +201,8 @@ These documents are the source of truth for product intent, contracts, and seque
 
 ## Current limitations
 
-- WebMCP Runner is **not** yet implemented
-- Live Shopify/production storefront execution is **not** required for the Browser Runner gate (local fixture store is used)
-- Full live benchmark orchestration / comparison runs are **not** yet implemented
+- Live Shopify/production storefront WebMCP is **not** required for the WebMCP Runner gate (local `document.modelContext` fixture is used)
+- Full Browser/WebMCP comparison orchestration is **not** yet implemented
 - Product dashboard/UI polish is deferred
 - The project is still being built milestone-by-milestone
 
