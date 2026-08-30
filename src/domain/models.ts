@@ -19,6 +19,7 @@ import type {
   FailureCategory,
   MaterialSideEffectKind,
   Outcome,
+  ReadinessLabel,
   RunStatus,
   TaskAttemptStatus,
   TraceEventSeverity,
@@ -568,6 +569,30 @@ export interface Recommendation {
   confidence: "high" | "medium" | "low";
   evidenceRefs: EvidenceRef[];
   caveats: Caveat[];
+}
+
+/**
+ * Agent Readiness Summary (domain model §12.3 / benchmark spec §12.1).
+ * Derived from evaluated runs + comparison/benchmark/diagnosis — never hides task failures.
+ */
+export interface ReadinessSummary {
+  readinessSummaryId: string;
+  auditId: string;
+  calculatedAt: string;
+  label: ReadinessLabel;
+  /** Secondary only; must be labeled provisional in UI. */
+  provisionalScore?: number;
+  validTaskCount: number;
+  passedTaskCount: number;
+  failedTaskCount: number;
+  outcomeCounts: Partial<Record<Outcome, number>>;
+  majorFailureCategories: FailureCategory[];
+  comparisonResultIds: string[];
+  recommendationIds: string[];
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  /** Transparent status lines when score is omitted or caveated. */
+  statusLines: string[];
 }
 
 /**

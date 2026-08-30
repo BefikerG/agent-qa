@@ -126,6 +126,18 @@ export const DENOMINATOR_CLASSIFICATIONS = [
 export type DenominatorClassification = (typeof DENOMINATOR_CLASSIFICATIONS)[number];
 
 /**
+ * Milestone 11 readiness labels.
+ * Authoritative: docs/agent-evaluation-benchmark-specification.md §12.1
+ */
+export const READINESS_LABELS = [
+  "ready_under_tested_conditions",
+  "partially_ready",
+  "not_ready",
+  "insufficient_evidence"
+] as const;
+export type ReadinessLabel = (typeof READINESS_LABELS)[number];
+
+/**
  * Where in the execution/evaluation chain a diagnosis attributes the issue.
  * Does not alter M7–M9 semantics — explanatory only.
  */

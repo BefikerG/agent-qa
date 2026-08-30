@@ -1,0 +1,51 @@
+:root {
+  --ink: #152028;
+  --ink-soft: #3a4a55;
+  --paper: #f3f0e8;
+  --paper-deep: #e7e1d4;
+  --line: #c9c0b0;
+  --accent: #0f6b5c;
+  --accent-deep: #0a4d42;
+  --warn: #8a5a12;
+  --danger: #8b2e2e;
+  --ok: #1f6b3a;
+  --surface: #fffcf6;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --display: "Fraunces", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #dceee9 0%, transparent 55%),
+    linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+body {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--accent-deep);
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, white);
+  outline-offset: 2px;
+}

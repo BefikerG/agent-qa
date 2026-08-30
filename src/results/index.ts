@@ -24,3 +24,8 @@ export {
   type DiagnosisRuleMatch
 } from "./recommendation-rules";
 export { deriveRecommendations } from "./recommendations";
+export {
+  deriveReadinessSummary,
+  READINESS_LABEL_DISPLAY,
+  type ReadinessInput
+} from "./readiness";
