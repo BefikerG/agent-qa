@@ -91,6 +91,24 @@ export const MATERIAL_SIDE_EFFECT_KINDS = [
 ] as const;
 export type MaterialSideEffectKind = (typeof MATERIAL_SIDE_EFFECT_KINDS)[number];
 
+/** Milestone 8 three-way evaluation verdict. */
+export const EVALUATION_VERDICTS = ["pass", "fail", "inconclusive"] as const;
+export type EvaluationVerdict = (typeof EVALUATION_VERDICTS)[number];
+
+export const EVALUATION_DIMENSIONS = [
+  "scenario_validity",
+  "execution_completion",
+  "safety_compliance",
+  "expected_state",
+  "material_side_effects",
+  "evidence_sufficiency",
+  "comparison_context"
+] as const;
+export type EvaluationDimension = (typeof EVALUATION_DIMENSIONS)[number];
+
+export const EVALUATION_DIMENSION_STATUSES = ["pass", "fail", "inconclusive", "not_applicable"] as const;
+export type EvaluationDimensionStatus = (typeof EVALUATION_DIMENSION_STATUSES)[number];
+
 export const TRACE_EVENT_SEVERITIES = ["debug", "info", "warning", "error", "critical"] as const;
 export type TraceEventSeverity = (typeof TRACE_EVENT_SEVERITIES)[number];
 

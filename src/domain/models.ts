@@ -8,6 +8,9 @@ import type {
   ComparisonVerdict,
   DimensionMatchStatus,
   EquivalenceStatus,
+  EvaluationDimension,
+  EvaluationDimensionStatus,
+  EvaluationVerdict,
   EvidenceKind,
   ExecutionMode,
   FailureCategory,
@@ -364,6 +367,23 @@ export interface FinalStateEvidence {
   sourceLabel?: EvidenceSourceLabel;
 }
 
+export interface EvaluationDimensionResult {
+  dimension: EvaluationDimension;
+  status: EvaluationDimensionStatus;
+  summary: string;
+  failureCategory?: FailureCategory;
+  evidenceRefs: EvidenceRef[];
+  explanation: string;
+}
+
+export interface EvaluationReason {
+  code: string;
+  message: string;
+  dimension?: EvaluationDimension;
+  failureCategory?: FailureCategory;
+  evidenceRefs?: EvidenceRef[];
+}
+
 export interface EvaluationResult {
   evaluationResultId: string;
   runId: string;
@@ -372,13 +392,31 @@ export interface EvaluationResult {
   evaluationPolicyRef: VersionedRef;
   evaluatedAt: string;
   outcome: Outcome;
+  /** M8 three-way gate verdict; maps to outcome without collapsing inconclusive into fail. */
+  verdict: EvaluationVerdict;
+  scenarioId?: string;
+  executionMode?: ExecutionMode;
   finalStateCorrectness: "correct" | "incorrect" | "unknown";
   primaryFailureCategory?: FailureCategory;
   secondaryFailureCategories: FailureCategory[];
   explanation: string;
+  executionSummary?: string;
+  dimensionResults?: EvaluationDimensionResult[];
+  reasons?: EvaluationReason[];
+  traceRefs?: EvidenceRef[];
   evidenceRefs: EvidenceRef[];
   caveats: Caveat[];
   confidence: "high" | "medium" | "low";
+}
+
+/** Scenario expectations consumed by the M8 post-execution evaluator. */
+export interface EvaluationScenarioContext {
+  scenarioId: string;
+  taskDefinition: TaskDefinition;
+  expectedFinalState: ExpectedState;
+  evaluationExpectation: EvaluationExpectation;
+  requiredEvidence: RequiredEvidenceDeclaration[];
+  safetyBoundary: SafetyPolicy;
 }
 
 export interface RunMetrics {
