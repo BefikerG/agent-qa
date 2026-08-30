@@ -230,8 +230,8 @@ Re-run these commands after pulling to confirm your environment matches. Browser
 | 5 — Browser Runner | `be2904d` | Add Playwright Browser Runner for fixture scenarios |
 | 6 — WebMCP Runner | `0aa6213` | Add WebMCP Runner with discovery and safe invocation |
 | 7 — Comparison | `925895a` | Add deterministic comparison engine for Browser vs WebMCP equivalence |
-| 8 — Evaluation | _(prior milestone)_ | Post-execution evaluation gate |
-| 9 — Benchmark | _(this milestone)_ | Benchmark outcomes + explicit denominators on M7/M8 |
+| 8 — Evaluation | `40961b9` | Post-execution evaluation gate |
+| 9 — Benchmark | `18c6c07` | Benchmark outcomes + explicit denominators on M7/M8 |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
