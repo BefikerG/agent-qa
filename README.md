@@ -274,7 +274,7 @@ Re-run these commands after pulling to confirm your environment matches. Browser
 | 8 — Evaluation | `40961b9` | Post-execution evaluation gate |
 | 9 — Benchmark | `18c6c07` | Benchmark outcomes + explicit denominators on M7/M8 |
 | 10 — Diagnosis | `3835100` | Rule-based diagnosis & recommendations on M8/M9 |
-| 11 — Demo / Readiness | _(this milestone)_ | Connect→Define→Run→Understand cockpit |
+| 11 — Demo / Readiness | `dde3e31` | Connect→Define→Run→Understand cockpit |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
