@@ -95,6 +95,36 @@ export type MaterialSideEffectKind = (typeof MATERIAL_SIDE_EFFECT_KINDS)[number]
 export const EVALUATION_VERDICTS = ["pass", "fail", "inconclusive"] as const;
 export type EvaluationVerdict = (typeof EVALUATION_VERDICTS)[number];
 
+/**
+ * Milestone 9 benchmark comparison outcomes.
+ * Authoritative labels: docs/agent-evaluation-benchmark-specification.md §10.
+ * Distinct from M7 equivalence and M8 evaluation verdicts.
+ */
+export const BENCHMARK_COMPARISON_OUTCOMES = [
+  "browser_better",
+  "webmcp_better",
+  "equivalent_success",
+  "equivalent_failure",
+  "mixed_or_tradeoff",
+  "inconclusive"
+] as const;
+export type BenchmarkComparisonOutcome = (typeof BENCHMARK_COMPARISON_OUTCOMES)[number];
+
+/**
+ * How a run is classified for success-rate denominators.
+ * Authoritative rules: docs/agent-evaluation-benchmark-specification.md §9.4.
+ */
+export const DENOMINATOR_CLASSIFICATIONS = [
+  "valid_evaluated",
+  "excluded_invalid_setup",
+  "excluded_runner_failed",
+  "excluded_evidence_incomplete",
+  "reported_separately_blocked",
+  "reported_separately_timed_out",
+  "reported_separately_safety_stopped"
+] as const;
+export type DenominatorClassification = (typeof DENOMINATOR_CLASSIFICATIONS)[number];
+
 export const EVALUATION_DIMENSIONS = [
   "scenario_validity",
   "execution_completion",

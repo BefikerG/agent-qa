@@ -16,7 +16,7 @@ Modern agent demos often treat a successful action or capability call as proof t
 
 ## Current status
 
-**Milestones 0–8 are complete.**
+**Milestones 0–9 are complete.**
 
 The repository currently includes:
 
@@ -29,8 +29,9 @@ The repository currently includes:
 - WebMCP Runner with capability discovery, normalization, and `document.modelContext` invocation
 - **Comparison & Equivalence Gate** — deterministic post-execution Browser vs WebMCP comparison
 - **Evaluation Gate** — deterministic post-execution scenario evaluation (`pass` / `fail` / `inconclusive`)
+- **Benchmark / Comparison Gate** — §10 benchmark outcomes + explicit §9.4 denominators on top of M7/M8
 
-**Next implementation gate:** Milestone 9 — Benchmark / Comparison Gate (see implementation plan).
+**Next implementation gate:** Milestone 10 — Diagnosis and Recommendation Gate (see implementation plan).
 
 Live Shopify/production storefront execution and benchmark orchestration UI are **not implemented yet**.
 
@@ -100,6 +101,23 @@ EvaluationResult
 
 Evaluation is distinct from comparison: **equivalence is not correctness**. M7 `ComparisonResult` may be supplied as context only; it never overrides scenario correctness.
 
+### Benchmark boundary (Milestone 9)
+
+```text
+M7 ComparisonResult + M8 EvaluationResult × mode (+ optional RunMetrics)
+        ↓
+benchmarkTaskAttempt() (post-evaluation only)
+        ↓
+BenchmarkComparisonResult
+  ├── browser_better | webmcp_better | equivalent_success |
+  │   equivalent_failure | mixed_or_tradeoff | inconclusive
+  ├── equivalenceStatus copied from M7 (never recomputed)
+  ├── explicit §9.4 denominator report (exclusions visible)
+  └── mode-specific counts labeled (never merged unlabeled)
+```
+
+`not_equivalent` cannot produce an unqualified winner claim. See `docs/benchmark-comparison-gate.md`.
+
 ### WebMCP Runner lifecycle (Milestone 6)
 
 ```text
@@ -116,7 +134,7 @@ SafetyGuard
 
 ## Implemented capabilities
 
-Accurately reflecting Milestones 0–8:
+Accurately reflecting Milestones 0–9:
 
 - Next.js + TypeScript foundation
 - Domain enums, models, and validation helpers
@@ -142,6 +160,7 @@ Accurately reflecting Milestones 0–8:
 - Evidence-backed `ComparisonResult` with dimension-level mismatch classification
 - Deterministic evaluation engine (`evaluateExecution`) against scenario expectations
 - Three-way evaluation verdicts with evidence sufficiency and safety dimensions
+- Benchmark comparison engine (`benchmarkTaskAttempt`) with §10 outcomes and §9.4 denominators
 - Automated Vitest suite and GitHub Actions CI (including Chromium install)
 
 ## Repository structure
@@ -160,7 +179,7 @@ src/runners/browser/  Playwright Browser Runner (Milestone 5)
 src/runners/webmcp/   WebMCP Runner (Milestone 6)
 src/comparison/       Post-execution equivalence engine (Milestone 7)
 src/evaluation/       Post-execution evaluation engine + legacy fixture evaluator (Milestone 8)
-src/results/          Metrics and recommendation helpers
+src/results/          Metrics, denominators, and benchmark comparison (Milestone 9)
 src/lib/              Logging, errors, redaction
 tests/                Automated verification
 app/                  Minimal Next.js app shell (UI deferred)
@@ -211,7 +230,8 @@ Re-run these commands after pulling to confirm your environment matches. Browser
 | 5 — Browser Runner | `be2904d` | Add Playwright Browser Runner for fixture scenarios |
 | 6 — WebMCP Runner | `0aa6213` | Add WebMCP Runner with discovery and safe invocation |
 | 7 — Comparison | `925895a` | Add deterministic comparison engine for Browser vs WebMCP equivalence |
-| 8 — Evaluation | _(this milestone)_ | Post-execution evaluation gate |
+| 8 — Evaluation | _(prior milestone)_ | Post-execution evaluation gate |
+| 9 — Benchmark | _(this milestone)_ | Benchmark outcomes + explicit denominators on M7/M8 |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
@@ -243,8 +263,8 @@ These documents are the source of truth for product intent, contracts, and seque
 ## Current limitations
 
 - Live Shopify/production storefront WebMCP is **not** required for the WebMCP Runner gate (local `document.modelContext` fixture is used)
-- Evaluation/comparison persistence repositories are **not** yet implemented
-- Benchmark outcome labels (`browser_better`, `both_pass`, …) and orchestration UI are **not** yet implemented
+- Evaluation/comparison/benchmark persistence repositories are **not** yet implemented
+- Diagnosis/recommendation product surface and readiness UI are **not** yet implemented (Milestones 10–11)
 - Product dashboard/UI polish is deferred
 - The project is still being built milestone-by-milestone
 

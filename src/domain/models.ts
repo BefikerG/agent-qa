@@ -1,11 +1,13 @@
 import type {
   AuditStatus,
+  BenchmarkComparisonOutcome,
   CapabilityCategory,
   CommerceTaskType,
   ComparabilityStatus,
   ComparisonDimension,
   ComparisonMismatchCategory,
   ComparisonVerdict,
+  DenominatorClassification,
   DimensionMatchStatus,
   EquivalenceStatus,
   EvaluationDimension,
@@ -432,6 +434,79 @@ export interface RunMetrics {
   safetyStopCount: number;
   evidenceRefs: EvidenceRef[];
   caveats: Caveat[];
+}
+
+/**
+ * Mode-specific count delta for task-attempt metrics (benchmark spec §9.2).
+ * Browser actions and WebMCP calls remain separately labeled — never merged.
+ */
+export interface ModeSpecificCountDelta {
+  browserActionCount?: number;
+  webmcpCapabilityCallCount?: number;
+  /** Present only when both mode-specific counts are known; never implies unit equivalence. */
+  labeledComparison?: string;
+}
+
+/** Per-run denominator placement (benchmark spec §9.4). */
+export interface DenominatorRunClassification {
+  runId: string;
+  mode: ExecutionMode;
+  outcome: Outcome;
+  evaluationVerdict: EvaluationVerdict;
+  classification: DenominatorClassification;
+}
+
+/**
+ * Explicit success-rate denominator report (benchmark spec §9.4).
+ * Excluded and separately reported runs are always listed — never hidden.
+ * `successRate` is undefined when there are no valid evaluated runs
+ * (unavailable/incomplete evidence must not invent a percentage).
+ */
+export interface DenominatorReport {
+  policyVersion: string;
+  denominatorDescription: string;
+  validEvaluatedRunIds: string[];
+  passedValidRunIds: string[];
+  failedValidRunIds: string[];
+  excluded: {
+    invalidSetupRunIds: string[];
+    runnerFailedRunIds: string[];
+    evidenceIncompleteRunIds: string[];
+  };
+  reportedSeparately: {
+    blockedRunIds: string[];
+    timedOutRunIds: string[];
+    safetyStoppedRunIds: string[];
+  };
+  classifications: DenominatorRunClassification[];
+  /** passedValid / validEvaluated when denominator > 0; otherwise undefined. */
+  successRate?: number;
+}
+
+/**
+ * Milestone 9 benchmark comparison result.
+ * Consumes M7 ComparisonResult + M8 EvaluationResult; does not recompute either.
+ */
+export interface BenchmarkComparisonResult {
+  benchmarkResultId: string;
+  taskAttemptId?: string;
+  scenarioId: string;
+  comparisonResultId: string;
+  /** Copied from M7 — never recomputed by M9. */
+  equivalenceStatus: EquivalenceStatus;
+  /** Copied from M7 verdict for auditability. */
+  comparisonVerdict: ComparisonVerdict;
+  outcome: BenchmarkComparisonOutcome;
+  outcomeByMode: Record<ExecutionMode, Outcome>;
+  evaluationVerdictByMode: Record<ExecutionMode, EvaluationVerdict>;
+  runMetricRefs?: Record<ExecutionMode, string | undefined>;
+  timeDeltaMs?: number;
+  countDelta?: ModeSpecificCountDelta;
+  denominator: DenominatorReport;
+  summary: string;
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  comparedAt: string;
 }
 
 export interface SafetyPolicy {
