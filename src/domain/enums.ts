@@ -125,6 +125,21 @@ export const DENOMINATOR_CLASSIFICATIONS = [
 ] as const;
 export type DenominatorClassification = (typeof DENOMINATOR_CLASSIFICATIONS)[number];
 
+/**
+ * Where in the execution/evaluation chain a diagnosis attributes the issue.
+ * Does not alter M7–M9 semantics — explanatory only.
+ */
+export const DIAGNOSIS_ORIGINS = [
+  "execution",
+  "evidence",
+  "evaluation",
+  "equivalence_context",
+  "benchmark_context",
+  "setup",
+  "safety"
+] as const;
+export type DiagnosisOrigin = (typeof DIAGNOSIS_ORIGINS)[number];
+
 export const EVALUATION_DIMENSIONS = [
   "scenario_validity",
   "execution_completion",

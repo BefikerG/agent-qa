@@ -16,7 +16,7 @@ Modern agent demos often treat a successful action or capability call as proof t
 
 ## Current status
 
-**Milestones 0–9 are complete.**
+**Milestones 0–10 are complete.**
 
 The repository currently includes:
 
@@ -30,10 +30,11 @@ The repository currently includes:
 - **Comparison & Equivalence Gate** — deterministic post-execution Browser vs WebMCP comparison
 - **Evaluation Gate** — deterministic post-execution scenario evaluation (`pass` / `fail` / `inconclusive`)
 - **Benchmark / Comparison Gate** — §10 benchmark outcomes + explicit §9.4 denominators on top of M7/M8
+- **Diagnosis & Recommendation Gate** — rule-based §8 diagnosis blocks + §13 recommendations on top of M8/M9
 
-**Next implementation gate:** Milestone 10 — Diagnosis and Recommendation Gate (see implementation plan).
+**Next implementation gate:** Milestone 11 — Demo / Readiness Gate (see implementation plan).
 
-Live Shopify/production storefront execution and benchmark orchestration UI are **not implemented yet**.
+Live Shopify/production storefront execution and demo UI are **not implemented yet**.
 
 ## Architecture
 
@@ -118,6 +119,21 @@ BenchmarkComparisonResult
 
 `not_equivalent` cannot produce an unqualified winner claim. See `docs/benchmark-comparison-gate.md`.
 
+### Diagnosis boundary (Milestone 10)
+
+```text
+M8 EvaluationResult (+ optional M7/M9 context)
+        ↓
+diagnoseAndRecommend() (rule-based only)
+        ↓
+DiagnosisResult
+  ├── Observed / Impact / Likely cause / Recommendation
+  ├── evidenceRefs + confidence/caveats
+  └── mode-specific paired diagnoses when failures differ
+```
+
+Likely cause is inference, never presented as observed fact. See `docs/diagnosis-recommendation-gate.md`.
+
 ### WebMCP Runner lifecycle (Milestone 6)
 
 ```text
@@ -134,7 +150,7 @@ SafetyGuard
 
 ## Implemented capabilities
 
-Accurately reflecting Milestones 0–9:
+Accurately reflecting Milestones 0–10:
 
 - Next.js + TypeScript foundation
 - Domain enums, models, and validation helpers
@@ -161,6 +177,7 @@ Accurately reflecting Milestones 0–9:
 - Deterministic evaluation engine (`evaluateExecution`) against scenario expectations
 - Three-way evaluation verdicts with evidence sufficiency and safety dimensions
 - Benchmark comparison engine (`benchmarkTaskAttempt`) with §10 outcomes and §9.4 denominators
+- Rule-based diagnosis engine (`diagnoseAndRecommend`) with epistemic Observed/Impact/Likely cause/Recommendation split
 - Automated Vitest suite and GitHub Actions CI (including Chromium install)
 
 ## Repository structure
@@ -179,7 +196,7 @@ src/runners/browser/  Playwright Browser Runner (Milestone 5)
 src/runners/webmcp/   WebMCP Runner (Milestone 6)
 src/comparison/       Post-execution equivalence engine (Milestone 7)
 src/evaluation/       Post-execution evaluation engine + legacy fixture evaluator (Milestone 8)
-src/results/          Metrics, denominators, and benchmark comparison (Milestone 9)
+src/results/          Metrics, denominators, benchmark, diagnosis & recommendations (M9–M10)
 src/lib/              Logging, errors, redaction
 tests/                Automated verification
 app/                  Minimal Next.js app shell (UI deferred)
@@ -232,6 +249,7 @@ Re-run these commands after pulling to confirm your environment matches. Browser
 | 7 — Comparison | `925895a` | Add deterministic comparison engine for Browser vs WebMCP equivalence |
 | 8 — Evaluation | `40961b9` | Post-execution evaluation gate |
 | 9 — Benchmark | `18c6c07` | Benchmark outcomes + explicit denominators on M7/M8 |
+| 10 — Diagnosis | _(this milestone)_ | Rule-based diagnosis & recommendations on M8/M9 |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
@@ -263,8 +281,8 @@ These documents are the source of truth for product intent, contracts, and seque
 ## Current limitations
 
 - Live Shopify/production storefront WebMCP is **not** required for the WebMCP Runner gate (local `document.modelContext` fixture is used)
-- Evaluation/comparison/benchmark persistence repositories are **not** yet implemented
-- Diagnosis/recommendation product surface and readiness UI are **not** yet implemented (Milestones 10–11)
+- Evaluation/comparison/benchmark/diagnosis persistence repositories are **not** yet implemented
+- Readiness summary / demo UI are **not** yet implemented (Milestone 11)
 - Product dashboard/UI polish is deferred
 - The project is still being built milestone-by-milestone
 

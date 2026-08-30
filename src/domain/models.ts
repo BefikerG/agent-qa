@@ -8,6 +8,7 @@ import type {
   ComparisonMismatchCategory,
   ComparisonVerdict,
   DenominatorClassification,
+  DiagnosisOrigin,
   DimensionMatchStatus,
   EquivalenceStatus,
   EvaluationDimension,
@@ -567,6 +568,37 @@ export interface Recommendation {
   confidence: "high" | "medium" | "low";
   evidenceRefs: EvidenceRef[];
   caveats: Caveat[];
+}
+
+/**
+ * Milestone 10 diagnosis block (benchmark spec §8.1).
+ * Consumes M8 EvaluationResult (+ optional M7/M9 context); never recalculates them.
+ */
+export interface DiagnosisResult {
+  diagnosisResultId: string;
+  auditId: string;
+  taskAttemptId?: string;
+  runId: string;
+  evaluationResultId: string;
+  executionMode?: ExecutionMode;
+  /** Copied from M8 — not recomputed. */
+  primaryFailureCategory?: FailureCategory;
+  /** Copied from M8 verdict. */
+  evaluationVerdict: EvaluationVerdict;
+  /** Optional M9 outcome context — never redefined. */
+  benchmarkOutcome?: BenchmarkComparisonOutcome;
+  originInChain: DiagnosisOrigin;
+  ruleId: string;
+  observed: string;
+  impact: string;
+  likelyCause: string;
+  recommendation: string;
+  recommendationCategory: Recommendation["category"];
+  confidence: "high" | "medium" | "low";
+  recommendations: Recommendation[];
+  evidenceRefs: EvidenceRef[];
+  caveats: Caveat[];
+  diagnosedAt: string;
 }
 
 /** Runner output contract from the WebMCP Adapter & Runner Specification. */
