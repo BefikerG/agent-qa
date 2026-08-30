@@ -249,7 +249,7 @@ Re-run these commands after pulling to confirm your environment matches. Browser
 | 7 — Comparison | `925895a` | Add deterministic comparison engine for Browser vs WebMCP equivalence |
 | 8 — Evaluation | `40961b9` | Post-execution evaluation gate |
 | 9 — Benchmark | `18c6c07` | Benchmark outcomes + explicit denominators on M7/M8 |
-| 10 — Diagnosis | _(this milestone)_ | Rule-based diagnosis & recommendations on M8/M9 |
+| 10 — Diagnosis | `3835100` | Rule-based diagnosis & recommendations on M8/M9 |
 
 The project advances gate-by-gate. Later milestones must not be assumed complete until their commits and verification pass.
 
